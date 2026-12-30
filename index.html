@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aube Aurore</title>
+<meta name="description" content="Lever et coucher du soleil, phases du jour et minutes de lumière gagnées ou perdues.">
+<meta name="theme-color" content="#0b1430">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main id="ecran">
+  <div class="ciel" id="ciel">
+    <div class="voute" aria-hidden="true">
+      <svg viewBox="0 0 350 96" preserveAspectRatio="none"><path id="arc"></path></svg>
+      <div id="soleil"></div>
+    </div>
+    <div class="rangee">
+      <button class="pastille" id="ouvrir-lieu" type="button">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M8 15C8 15 13 10.2 13 6.4A5 5 0 0 0 3 6.4C3 10.2 8 15 8 15Z"></path><circle cx="8" cy="6.4" r="1.8"></circle></svg>
+        <span id="lieu"></span>
+      </button>
+      <button class="pastille" id="maintenant" type="button" hidden>Maintenant</button>
+    </div>
+    <div class="dates">
+      <button class="fleche" id="veille" type="button" aria-label="Jour précédent"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M11 3L5 9L11 15"></path></svg></button>
+      <button class="date" id="ouvrir-date" type="button"><span id="glisse"><small id="semaine"></small><strong id="date"></strong></span></button>
+      <button class="fleche" id="lendemain" type="button" aria-label="Jour suivant"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M7 3L13 9L7 15"></path></svg></button>
+    </div>
+    <div class="phase">
+      <p id="instant"></p>
+      <h1 id="phase"></h1>
+      <p id="suite"></p>
+      <p id="detail"></p>
+    </div>
+    <dl class="decomptes">
+      <div><dt>Le soleil se lève dans</dt><dd id="lever-dans"></dd></div>
+      <div><dt>Le soleil se couche dans</dt><dd id="coucher-dans"></dd></div>
+    </dl>
+  </div>
+
+  <div class="contenu">
+    <div class="bandes" id="bandes">
+      <div class="bande heure"><div class="degrade"><div></div></div><div class="curseur"></div>
+        <input id="heure" type="range" min="0" max="1439" step="1" aria-label="Heure de la journée"></div>
+      <div class="reperes" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
+      <div class="bande saison"><div class="degrade"><div></div></div><div class="curseur"></div>
+        <input id="saison" type="range" min="0" max="364" step="1" aria-label="Jour de l’année"></div>
+      <div class="reperes mois" aria-hidden="true"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+    </div>
+    <div class="duree">
+      <div><h2>Durée du jour</h2><p id="duree"></p></div>
+      <div class="gains"><p><strong id="total-veille"></strong> vs veille</p><p class="ref"><strong id="total-ref"></strong> vs aujourd’hui</p></div>
+    </div>
+    <div class="cartes">
+      <section>
+        <header><h2>Lever</h2><p id="lever"></p></header>
+        <dl>
+          <div><dt>Veille, <span id="lever-veille"></span></dt><dd id="matin-veille"></dd></div>
+          <div><dt>Lendemain, <span id="lever-demain"></span></dt><dd id="matin-demain"></dd></div>
+          <div class="ref"><dt>Écart avec aujourd’hui</dt><dd id="matin-ref"></dd></div>
+        </dl>
+      </section>
+      <section>
+        <header><h2>Coucher</h2><p id="coucher"></p></header>
+        <dl>
+          <div><dt>Veille, <span id="coucher-veille"></span></dt><dd id="soir-veille"></dd></div>
+          <div><dt>Lendemain, <span id="coucher-demain"></span></dt><dd id="soir-demain"></dd></div>
+          <div class="ref"><dt>Écart avec aujourd’hui</dt><dd id="soir-ref"></dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="dialogue-lieu" aria-labelledby="titre-lieu">
+  <div class="rangee"><h1 id="titre-lieu" tabindex="-1" autofocus>Choisir un lieu</h1><form method="dialog"><button class="lien">Fermer</button></form></div>
+  <button class="principal" id="localiser" type="button">Utiliser ma position actuelle</button>
+  <p class="aide">Votre position reste sur cet appareil.</p>
+  <p id="erreur-lieu" role="alert" hidden></p>
+  <label for="ville">Ou chercher une ville</label>
+  <input id="ville" type="search" placeholder="Nom de la ville" autocomplete="off" spellcheck="false">
+  <div id="resultats" aria-live="polite"></div>
+  <p class="aide">Villes : <a href="https://www.geonames.org/" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="noopener">CC BY 4.0</a></p>
+</dialog>
+
+<dialog id="dialogue-date" aria-labelledby="titre-date">
+  <div class="rangee"><h1 id="titre-date" tabindex="-1" autofocus>Choisir une date</h1><form method="dialog"><button class="lien">Fermer</button></form></div>
+  <div class="rangee">
+    <button class="carre" id="mois-avant" type="button" aria-label="Mois précédent"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M11 3L5 9L11 15"></path></svg></button>
+    <strong id="mois" aria-live="polite"></strong>
+    <button class="carre" id="mois-apres" type="button" aria-label="Mois suivant"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M7 3L13 9L7 15"></path></svg></button>
+  </div>
+  <div class="calendrier entetes" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+  <div class="calendrier" id="calendrier"></div>
+  <label for="date-precise">Ou saisir une date</label>
+  <input id="date-precise" type="date" min="1950-01-01" max="2100-12-31">
+  <button class="secondaire" id="aujourdhui" type="button">Revenir à aujourd’hui</button>
+</dialog>
+</body>
+</html>
